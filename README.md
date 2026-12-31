@@ -15,7 +15,7 @@ characters, or recover data from damaged files.
 Python 3.11 or later is needed. There are no other dependencies.
 
 ```bash
-pip install git+https://github.com/punched-media-format/lib-python
+pip install punched-media-format
 ```
 
 ## Read
