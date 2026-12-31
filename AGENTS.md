@@ -52,3 +52,13 @@ Both checks must pass before a change is finished.
 2. Copy its example files to `tests/examples/`, and write tests for each change.
 3. Update the code, the documentation, and the revision wherever it is named
    (`git grep <old revision>`).
+
+## Releasing
+
+`.github/workflows/ci.yml` tests every push. When a version tag is pushed and the tests
+pass, it also publishes to PyPI and creates a GitHub release. Only release when a
+maintainer asks: a version number can never be reused on PyPI.
+
+1. Set `version` in `pyproject.toml`, and commit and push it.
+2. Tag that commit with the same version and push the tag:
+   `git tag -a v0.2.0 -m "Version 0.2.0"`, then `git push origin v0.2.0`.
