@@ -1,0 +1,50 @@
+# punched-media-format
+
+> Python library (3.11+, no dependencies) to read, write and validate Punched Media Format (.pmf) files, which record the holes in punched tape and cards. Import name: `punched_media_format`. Follows draft 0.1 of the specification.
+
+It does not decode holes into text, recover damaged files, stream, or provide a command line tool.
+
+```python
+import dataclasses
+import punched_media_format as pmf
+
+media = pmf.read("cards.pmf")              # path or binary file object
+media.bits_per_frame                       # int
+media.columns_per_card                     # int; 0 means continuous media (tape)
+media.frames                               # tuple[int, ...]; all frames, for tape and cards
+if media.columns_per_card:
+    media.cards                            # tuple[tuple[int, ...], ...]; raises ValueError for tape
+media.metadata.get("title")                # str or None
+media.metadata.get_all("notes")            # tuple[str, ...]; keys may repeat
+
+pmf.to_positions(0x009)                    # (1, 4)
+pmf.from_positions([1, 4])                 # 0x009
+
+tape = pmf.PunchedMedia(bits_per_frame=5, frames=[0x1F], metadata=[("title", "Example")])
+deck = pmf.PunchedMedia.from_cards(bits_per_frame=12, cards=[[0x009, 0x011]])
+deck = dataclasses.replace(deck, metadata={"title": "Changed"})    # instances are immutable
+deck.write("out.pmf")                      # path or binary file object
+pmf.PunchedMedia.from_bytes(deck.to_bytes())
+
+report = pmf.validate("out.pmf")           # does not raise for an invalid file
+report.is_valid, report.errors, report.warnings    # issues have .code and .message
+```
+
+## Common mistakes
+
+- Positions count from 1, and position `p` is bit `p - 1`: the lowest bit is position 1.
+- A frame is an int, not a list of holes. Use `from_positions` to make one.
+- A card is a list of columns, not of rows. On an IBM card, position 1 is row 12, then 11, 0, 1 to 9.
+- All constructor arguments are keyword-only.
+- `read` raises `InvalidFileError` (a `ValueError`) for an invalid file, and issues `PMFWarning` for lesser problems.
+- `read` and `validate` do not take `bytes`. Use `from_bytes`, or wrap them in `io.BytesIO`.
+- Do not escape metadata. Use real line breaks, and `\n` rather than `\r\n`.
+- `capture-date` must have a UTC offset, such as `2026-12-31T09:30:00+10:00`.
+- Do not `print` very wide frames, as Python limits decimal conversion. Use `hex`.
+- A valid file can still describe the media wrongly. Never guess an orientation or order: ask, or record `unknown` as WRITING-FILES.md explains.
+
+## Docs
+
+- [API.md](API.md): full reference, with every error and warning code
+- [WRITING-FILES.md](WRITING-FILES.md): orientation, ordering and metadata rules that software cannot check
+- [Specification](https://github.com/punched-media-format/specification/blob/main/SPEC.md): the authority on the format

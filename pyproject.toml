@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "punched-media-format"
+version = "0.1.0"
+description = "Read, write and validate Punched Media Format (.pmf) files"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["punched cards", "punched tape", "paper tape", "pmf", "digital preservation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Archiving",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "mypy>=1.11", "pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/punched-media-format/lib-python"
+Specification = "https://github.com/punched-media-format/specification"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+
+[tool.mypy]
+strict = true
+files = ["src"]

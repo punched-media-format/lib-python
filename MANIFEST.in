@@ -1,0 +1,2 @@
+include *.md llms.txt
+recursive-include tests *.py *.pmf *.md
