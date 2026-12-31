@@ -55,10 +55,11 @@ Both checks must pass before a change is finished.
 
 ## Releasing
 
-`.github/workflows/ci.yml` tests every push. When a version tag is pushed and the tests
-pass, it also publishes to PyPI and creates a GitHub release. Only release when a
+`.github/workflows/ci.yml` tests every push to a branch. When a version tag is pushed,
+`release.yml` runs the same tests, then publishes to PyPI and creates a GitHub release. It
+refuses a tag that is not on `main` or does not match the version. Only release when a
 maintainer asks: a version number can never be reused on PyPI.
 
-1. Set `version` in `pyproject.toml`, and commit and push it.
+1. Set `version` in `pyproject.toml`, and get that commit onto `main`.
 2. Tag that commit with the same version and push the tag:
    `git tag -a v0.2.0 -m "Version 0.2.0"`, then `git push origin v0.2.0`.
